@@ -190,6 +190,7 @@ metadata:
   name: book-library-ingress
   namespace: book-library-ns
 spec:
+  ingressClassName: nginx
   rules:
     - host: book-library.local
       http:
@@ -208,3 +209,5 @@ spec:
                 name: frontend-service
                 port:
                   number: 80
+
+
