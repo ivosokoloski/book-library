@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.eimt_lab.service.application;
 
+import java.util.List;
 import mk.ukim.finki.wp.eimt_lab.model.dto.*;
 
 import java.util.Optional;
@@ -13,4 +14,7 @@ public interface UserApplicationService {
     Optional<DisplayUserDto> deleteById(Long id);
 
     Optional<DisplayUserDto> update(Long id, CreateUserDto createUserDto);
+
+    List<DisplayUserDto> findAll();
+    Optional<DisplayUserDto> findById(Long id);
 }

@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.eimt_lab.service.domain;
 
+import mk.ukim.finki.wp.eimt_lab.model.projection.BookExtendedProjection;
 import mk.ukim.finki.wp.eimt_lab.model.domain.Book;
 import mk.ukim.finki.wp.eimt_lab.model.domain.BookCategory;
 import mk.ukim.finki.wp.eimt_lab.model.domain.BookState;
@@ -21,4 +22,8 @@ public interface BookService  {
     Optional<Book> deleteById(Long id);
     Page<Book> findAll(BookCategory category, BookState state, Long authorId, Boolean available, Pageable pageable);
     Optional<Book> rent(Long id, Long userId);
+
+    Page<BookExtendedProjection> findAllProjected(Pageable pageable);
+    List<Book> findAllByCountry(String countryName);
+    List<Book> findAllWithMoreCopiesThan(int count);
 }

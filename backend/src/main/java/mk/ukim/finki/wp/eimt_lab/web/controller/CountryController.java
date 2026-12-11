@@ -1,89 +1,76 @@
 package mk.ukim.finki.wp.eimt_lab.web.controller;
 
-
 import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
 import mk.ukim.finki.wp.eimt_lab.model.domain.ActivityLog;
-import mk.ukim.finki.wp.eimt_lab.model.domain.BookCategory;
-import mk.ukim.finki.wp.eimt_lab.model.domain.BookState;
-import mk.ukim.finki.wp.eimt_lab.model.dto.*;
-import mk.ukim.finki.wp.eimt_lab.model.projection.BookExtendedProjection;
-import mk.ukim.finki.wp.eimt_lab.repository.ActivityLogRepository;
-import mk.ukim.finki.wp.eimt_lab.repository.AuthorRepository;
-import mk.ukim.finki.wp.eimt_lab.repository.BookRepository;
-import mk.ukim.finki.wp.eimt_lab.repository.CountryRepository;
-import mk.ukim.finki.wp.eimt_lab.service.application.AuthorApplicationService;
-import mk.ukim.finki.wp.eimt_lab.service.application.BookApplicationService;
+import mk.ukim.finki.wp.eimt_lab.model.dto.CreateCountryDto;
+import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayCountryDto;
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.CountryNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.service.application.CountryApplicationService;
+import mk.ukim.finki.wp.eimt_lab.service.domain.ActivityLogService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.stream.Collectors;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/countries")
-@CrossOrigin(origins = "http://localhost:3000")
 public class CountryController {
     private final CountryApplicationService countryApplicationService;
-    private final CountryRepository countryRepository;
-    private final ActivityLogRepository activityLogRepository ;
+    private final ActivityLogService activityLogService;
 
-    public CountryController(CountryApplicationService countryApplicationService, CountryRepository countryRepository, ActivityLogRepository activityLogRepository) {
+    public CountryController(CountryApplicationService countryApplicationService, ActivityLogService activityLogService) {
         this.countryApplicationService = countryApplicationService;
-        this.countryRepository = countryRepository;
-        this.activityLogRepository = activityLogRepository;
+        this.activityLogService = activityLogService;
     }
 
-
     @GetMapping("/{id}")
-    public ResponseEntity<DisplayCountryDto> findById(@PathVariable Long id) {
+    public DisplayCountryDto findById(@PathVariable Long id) {
         return countryApplicationService
                 .findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new CountryNotFoundException(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<DisplayCountryDto>> findAll() {
-        return ResponseEntity.ok(countryApplicationService.findAll());
+    public List<DisplayCountryDto> findAll() {
+        return countryApplicationService.findAll();
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<DisplayCountryDto> create( @Valid @RequestBody CreateCountryDto createCountryDto) {
-        return ResponseEntity.ok(countryApplicationService.create(createCountryDto));
+    @PostMapping
+    public ResponseEntity<DisplayCountryDto> create(@Valid @RequestBody CreateCountryDto createCountryDto) {
+        DisplayCountryDto created = countryApplicationService.create(createCountryDto);
+        return ResponseEntity.created(URI.create("/api/countries/" + created.id())).body(created);
     }
 
-    @PutMapping("/{id}/edit")
-    public ResponseEntity<DisplayCountryDto> update(
-            @PathVariable Long id,
-            @RequestBody CreateCountryDto createCountryDto
-    ) {
+    @PutMapping("/{id}")
+    public DisplayCountryDto update(@PathVariable Long id, @Valid @RequestBody CreateCountryDto createCountryDto) {
         return countryApplicationService
                 .update(id, createCountryDto)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new CountryNotFoundException(id));
     }
 
-    @DeleteMapping("/{id}/delete")
-    public ResponseEntity<DisplayCountryDto> deleteById(@PathVariable Long id) {
-        return countryApplicationService
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
+        countryApplicationService
                 .deleteById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new CountryNotFoundException(id));
+        return ResponseEntity.noContent().build();
     }
-
-
 
     @GetMapping("/logs")
     public Page<ActivityLog> getActivityLogs(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
-        return activityLogRepository.findAll(pageable);
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return activityLogService.findAll(PageRequest.of(page, size));
     }
-
 }

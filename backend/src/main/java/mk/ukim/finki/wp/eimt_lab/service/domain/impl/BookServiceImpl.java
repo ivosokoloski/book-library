@@ -1,5 +1,8 @@
 package mk.ukim.finki.wp.eimt_lab.service.domain.impl;
 
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.InsufficientStockException;
+import mk.ukim.finki.wp.eimt_lab.model.projection.BookExtendedProjection;
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.LibraryUserNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.model.domain.*;
 import mk.ukim.finki.wp.eimt_lab.repository.BookLendingRepository;
 import mk.ukim.finki.wp.eimt_lab.repository.BookRepository;
@@ -52,6 +55,7 @@ public class BookServiceImpl implements BookService {
                     existingBook.setState(book.getState());
                     existingBook.setRented(book.isRented());
                     existingBook.setAuthor(book.getAuthor());
+                    existingBook.setAvailableCopies(book.getAvailableCopies());
                     return bookRepository.save(existingBook);
                 });
 
@@ -75,12 +79,12 @@ public class BookServiceImpl implements BookService {
     @Override
     public Optional<Book> rent(Long id, Long userId) {
         return this.bookRepository.findById(id).map(book -> {
-            if (book.getAvailableCopies() <= 0) {
-                throw new RuntimeException("Nema dostapni kopii od knigata!");
+            if (book.getAvailableCopies() == null || book.getAvailableCopies() <= 0) {
+                throw new InsufficientStockException(book.getName());
             }
 
             User user = this.userRepository.findById(userId)
-                    .orElseThrow();
+                    .orElseThrow(() -> new LibraryUserNotFoundException(userId));
 
             book.setAvailableCopies(book.getAvailableCopies() - 1);
             this.bookRepository.save(book);
@@ -93,4 +97,19 @@ public class BookServiceImpl implements BookService {
     }
 
 
+
+    @Override
+    public Page<BookExtendedProjection> findAllProjected(Pageable pageable) {
+        return bookRepository.findAllProjectedBy(pageable);
+    }
+
+    @Override
+    public List<Book> findAllByCountry(String countryName) {
+        return bookRepository.findAllByCountryNative(countryName);
+    }
+
+    @Override
+    public List<Book> findAllWithMoreCopiesThan(int count) {
+        return bookRepository.findAllWithMoreThanCopiesNative(count);
+    }
 }

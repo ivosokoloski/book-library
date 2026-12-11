@@ -1,12 +1,12 @@
 package mk.ukim.finki.wp.eimt_lab.service.application.impl;
 
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.CountryNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.model.domain.Author;
 import mk.ukim.finki.wp.eimt_lab.model.domain.Country;
 import mk.ukim.finki.wp.eimt_lab.model.dto.CreateAuthorDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.CreateBookDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayAuthorDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayBookDto;
-import mk.ukim.finki.wp.eimt_lab.model.exception.AuthorNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.service.application.AuthorApplicationService;
 import mk.ukim.finki.wp.eimt_lab.service.application.BookApplicationService;
 import mk.ukim.finki.wp.eimt_lab.service.domain.AuthorService;
@@ -47,7 +47,7 @@ public class AuthorApplicationServiceImpl implements AuthorApplicationService {
     public DisplayAuthorDto create(CreateAuthorDto createAuthorDto) {
         Country country = countryService
                 .findById(createAuthorDto.countryId())
-                .orElseThrow(() -> new AuthorNotFoundException(createAuthorDto.countryId()));
+                .orElseThrow(() -> new CountryNotFoundException(createAuthorDto.countryId()));
         return DisplayAuthorDto.from(authorService.create(createAuthorDto.toAuthor(country)));
 
 
@@ -57,8 +57,7 @@ public class AuthorApplicationServiceImpl implements AuthorApplicationService {
     public Optional<DisplayAuthorDto> update(Long id, CreateAuthorDto createAuthorDto) {
         Country country = countryService
                 .findById(createAuthorDto.countryId())
-                .orElseThrow(() -> new AuthorNotFoundException(createAuthorDto.countryId()));
-                DisplayAuthorDto.from(authorService.create(createAuthorDto.toAuthor(country)));
+                .orElseThrow(() -> new CountryNotFoundException(createAuthorDto.countryId()));
         return authorService
                 .update(id, createAuthorDto.toAuthor(country))
                 .map(DisplayAuthorDto::from);

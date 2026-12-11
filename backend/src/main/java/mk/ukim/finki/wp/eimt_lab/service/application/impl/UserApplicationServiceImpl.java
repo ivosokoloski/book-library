@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.eimt_lab.service.application.impl;
 
+import java.util.List;
 import java.util.Optional;
 import mk.ukim.finki.wp.eimt_lab.helpers.JwtHelper;
 import mk.ukim.finki.wp.eimt_lab.model.domain.User;
@@ -55,5 +56,16 @@ public class UserApplicationServiceImpl implements UserApplicationService {
                 .update(id, createUserDto.toUser())
                 .map(DisplayUserDto::from);
     }
-}
 
+    @Override
+    public List<DisplayUserDto> findAll() {
+        return DisplayUserDto.from(userService.findAll());
+    }
+
+    @Override
+    public Optional<DisplayUserDto> findById(Long id) {
+        return userService
+                .findById(id)
+                .map(DisplayUserDto::from);
+    }
+}

@@ -66,8 +66,8 @@ public class UserServiceImpl implements UserService {
                 .findById(id)
                 .map((existingAuthor) -> {
                     existingAuthor.setName(user.getName());
-                    existingAuthor.setName(user.getSurname());
-                    existingAuthor.setName(user.getSurname());
+                    existingAuthor.setSurname(user.getSurname());
+                    existingAuthor.setEmail(user.getEmail());
                     return userRepository.save(existingAuthor);
                 });
     }
@@ -87,4 +87,9 @@ public class UserServiceImpl implements UserService {
     }
 
 
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
 }

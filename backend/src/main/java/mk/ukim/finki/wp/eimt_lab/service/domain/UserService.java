@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface UserService {
     List<User> findAll();
 
+    Optional<User> findById(Long id);
     Optional<User> findByUsername(String username);
     User register(User user);
 

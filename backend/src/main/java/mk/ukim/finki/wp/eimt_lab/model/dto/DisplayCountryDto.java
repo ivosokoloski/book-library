@@ -8,7 +8,7 @@ import java.util.List;
 public record DisplayCountryDto(
         Long id,
         String name,
-        String country
+        String continent
 ) {
     public static DisplayCountryDto from(Country country){
         return  new DisplayCountryDto(

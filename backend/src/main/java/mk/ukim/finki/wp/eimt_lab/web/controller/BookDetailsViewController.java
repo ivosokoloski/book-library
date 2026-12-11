@@ -1,33 +1,29 @@
 package mk.ukim.finki.wp.eimt_lab.web.controller;
 
+import java.util.List;
 import mk.ukim.finki.wp.eimt_lab.model.view.BookDetailsView;
-import mk.ukim.finki.wp.eimt_lab.repository.BookDetailsViewRepository;
+import mk.ukim.finki.wp.eimt_lab.service.domain.BookDetailsViewService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/book-details")
 public class BookDetailsViewController {
+    private final BookDetailsViewService bookDetailsViewService;
 
-    private final BookDetailsViewRepository bookDetailsViewRepository;
-
-    public BookDetailsViewController(BookDetailsViewRepository bookDetailsViewRepository) {
-        this.bookDetailsViewRepository = bookDetailsViewRepository;
+    public BookDetailsViewController(BookDetailsViewService bookDetailsViewService) {
+        this.bookDetailsViewService = bookDetailsViewService;
     }
-
 
     @GetMapping
     public List<BookDetailsView> findAll() {
-        return bookDetailsViewRepository.findAll();
+        return bookDetailsViewService.findAll();
     }
-
 
     @GetMapping("/search")
     public List<BookDetailsView> findByAuthor(@RequestParam String authorName) {
-        return bookDetailsViewRepository.findAllByAuthorFullNameContaining(authorName);
+        return bookDetailsViewService.findByAuthorName(authorName);
     }
 }

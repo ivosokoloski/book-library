@@ -5,7 +5,7 @@ import mk.ukim.finki.wp.eimt_lab.model.dto.CreateBookDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.CreateCountryDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayBookDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayCountryDto;
-import mk.ukim.finki.wp.eimt_lab.model.exception.AuthorNotFoundException;
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.AuthorNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.service.application.BookApplicationService;
 import mk.ukim.finki.wp.eimt_lab.service.application.CountryApplicationService;
 import mk.ukim.finki.wp.eimt_lab.service.domain.AuthorService;

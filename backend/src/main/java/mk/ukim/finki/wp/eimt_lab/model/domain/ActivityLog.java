@@ -22,8 +22,8 @@ public class ActivityLog {
 
     private String eventType;
 
-    public ActivityLog(Book bookName, String eventType) {
-        this.bookName = String.valueOf(bookName);
+    public ActivityLog(Book book, String eventType) {
+        this.bookName = book.getName();
         this.eventTime = LocalDateTime.now();
         this.eventType = eventType;
     }

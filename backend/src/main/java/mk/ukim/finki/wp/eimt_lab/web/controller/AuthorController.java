@@ -1,90 +1,76 @@
 package mk.ukim.finki.wp.eimt_lab.web.controller;
 
-
 import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
 import mk.ukim.finki.wp.eimt_lab.model.domain.ActivityLog;
-import mk.ukim.finki.wp.eimt_lab.model.domain.BookCategory;
-import mk.ukim.finki.wp.eimt_lab.model.domain.BookState;
 import mk.ukim.finki.wp.eimt_lab.model.dto.CreateAuthorDto;
-import mk.ukim.finki.wp.eimt_lab.model.dto.CreateBookDto;
 import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayAuthorDto;
-import mk.ukim.finki.wp.eimt_lab.model.dto.DisplayBookDto;
-import mk.ukim.finki.wp.eimt_lab.model.projection.BookExtendedProjection;
-import mk.ukim.finki.wp.eimt_lab.repository.ActivityLogRepository;
-import mk.ukim.finki.wp.eimt_lab.repository.AuthorRepository;
-import mk.ukim.finki.wp.eimt_lab.repository.BookRepository;
+import mk.ukim.finki.wp.eimt_lab.model.exceptions.AuthorNotFoundException;
 import mk.ukim.finki.wp.eimt_lab.service.application.AuthorApplicationService;
-import mk.ukim.finki.wp.eimt_lab.service.application.BookApplicationService;
+import mk.ukim.finki.wp.eimt_lab.service.domain.ActivityLogService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.stream.Collectors;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/authors")
-@CrossOrigin(origins = "http://localhost:3000")
 public class AuthorController {
     private final AuthorApplicationService authorApplicationService;
-    private final AuthorRepository authorRepository;
-    private final ActivityLogRepository activityLogRepository ;
+    private final ActivityLogService activityLogService;
 
-    public AuthorController(AuthorApplicationService authorApplicationService, AuthorRepository authorRepository, ActivityLogRepository activityLogRepository) {
+    public AuthorController(AuthorApplicationService authorApplicationService, ActivityLogService activityLogService) {
         this.authorApplicationService = authorApplicationService;
-        this.authorRepository = authorRepository;
-        this.activityLogRepository = activityLogRepository;
+        this.activityLogService = activityLogService;
     }
 
-
     @GetMapping("/{id}")
-    public ResponseEntity<DisplayAuthorDto> findById(@PathVariable Long id) {
+    public DisplayAuthorDto findById(@PathVariable Long id) {
         return authorApplicationService
                 .findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new AuthorNotFoundException(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<DisplayAuthorDto>> findAll() {
-        return ResponseEntity.ok(authorApplicationService.findAll());
+    public List<DisplayAuthorDto> findAll() {
+        return authorApplicationService.findAll();
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<DisplayAuthorDto> create( @Valid @RequestBody CreateAuthorDto createAuthorDto) {
-        return ResponseEntity.ok(authorApplicationService.create(createAuthorDto));
+    @PostMapping
+    public ResponseEntity<DisplayAuthorDto> create(@Valid @RequestBody CreateAuthorDto createAuthorDto) {
+        DisplayAuthorDto created = authorApplicationService.create(createAuthorDto);
+        return ResponseEntity.created(URI.create("/api/authors/" + created.id())).body(created);
     }
 
-    @PutMapping("/{id}/edit")
-    public ResponseEntity<DisplayAuthorDto> update(
-            @PathVariable Long id,
-            @RequestBody CreateAuthorDto createAuthorDto
-    ) {
+    @PutMapping("/{id}")
+    public DisplayAuthorDto update(@PathVariable Long id, @Valid @RequestBody CreateAuthorDto createAuthorDto) {
         return authorApplicationService
                 .update(id, createAuthorDto)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new AuthorNotFoundException(id));
     }
 
-    @DeleteMapping("/{id}/delete")
-    public ResponseEntity<DisplayAuthorDto> deleteById(@PathVariable Long id) {
-        return authorApplicationService
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
+        authorApplicationService
                 .deleteById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new AuthorNotFoundException(id));
+        return ResponseEntity.noContent().build();
     }
-
-
 
     @GetMapping("/logs")
     public Page<ActivityLog> getActivityLogs(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
-        return activityLogRepository.findAll(pageable);
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return activityLogService.findAll(PageRequest.of(page, size));
     }
-
 }

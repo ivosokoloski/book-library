@@ -3,9 +3,9 @@ package mk.ukim.finki.wp.eimt_lab.listener;
 import mk.ukim.finki.wp.eimt_lab.event.BookRentedEvent;
 import mk.ukim.finki.wp.eimt_lab.model.domain.ActivityLog;
 import mk.ukim.finki.wp.eimt_lab.repository.ActivityLogRepository;
-import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -18,9 +18,10 @@ public class BookRentedListener {
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onBookRented(BookRentedEvent event) {
         ActivityLog log = new ActivityLog(
-                event.book().get(),
+                event.book(),
                 "BOOK_RENTED"
         );
         activityLogRepository.save(log);

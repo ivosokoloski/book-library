@@ -45,7 +45,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = headerValue.substring(JwtConstants.TOKEN_PREFIX.length());
+        String token = headerValue.substring(JwtConstants.TOKEN_PREFIX.length()).trim();
 
         try {
             String username = jwtHelper.extractUsername(token);
@@ -64,7 +64,8 @@ public class JwtFilter extends OncePerRequestFilter {
             if (!jwtHelper.isExpired(token)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                     user.get(),
-                    null
+                    null,
+                    user.get().getAuthorities()
                 );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
