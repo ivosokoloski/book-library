@@ -1,205 +1,150 @@
-# 📚 Book Library
+# Book Library
 
-A simple full-stack application to track and manage books and authors. This project was done within the framework of the CI/CD subject of FCSE (FINKI).
-Built with React (+ TypeScript), Java + Spring Boot (REST API), and PostgreSQL.
-The project demonstrates containerization with Docker, orchestration with Docker Compose, CI/CD pipeline via GitHub Actions, and Kubernetes deployment.
+A full-stack application for managing books, authors, countries and library users, with JWT authentication and role-based access. Built for the CI/CD course at FINKI.
 
----
+## Technologies
 
-## 📌 Features
+| Layer | Tools |
+| :--- | :--- |
+| Backend | Java 25, Spring Boot 3.5, Spring Security (JWT), Spring Data JPA, Flyway |
+| Database | PostgreSQL 15 |
+| Frontend | React 19, TypeScript, Vite, Material UI |
+| Tests | JUnit 5, Mockito, MockMvc, Testcontainers |
+| DevOps | Docker, Docker Compose, GitHub Actions, Kubernetes |
 
-### Backend (Spring Boot + PostgreSQL)
-* CRUD operations for books, authors, and user authentication (JWT)
-* Spring Data JPA / Hibernate for database access
-* Connected to PostgreSQL database
+## How to run
 
-### Frontend (React + TypeScript)
-* Interactive UI to manage library catalog
-* Token-based authentication integration
-* Clean and responsive user interface
+### Docker Compose
 
-### Database (PostgreSQL)
-* Stores book details, categories, authors, and user credentials
-* Relational database design running on PostgreSQL 15
+1. Copy `.env.example` to `.env` and set your own values. Generate the JWT key with `openssl rand -base64 32`.
+2. Start everything:
 
-### DevOps & Orchestration
-* Docker containerization (Multi-stage builds)
-* Kubernetes manifests for production-ready deployment
-* Automated CI/CD pipeline via GitHub Actions
+```bash
+docker compose up --build
+```
 
----
+| Service | Address |
+| :--- | :--- |
+| Application | http://localhost:8080 |
+| API | http://localhost:8081/api |
+| Swagger UI | http://localhost:8081/swagger-ui/index.html |
+| PostgreSQL | localhost:5433 |
 
-## 🚀 Getting Started
+### Local development
 
-### 1. Run locally with Docker Compose
+Requires JDK 25 and Node.js 22.
 
-1. Clone the repository:
-   git clone https://github.com/IvoSokoloski/book-library.git
-   cd book-library
+```powershell
+docker compose up -d postgres-db
 
-2. Create a .env file in the root directory:
-   POSTGRES_DB=bookdb
-   POSTGRES_USER=postgres
-   POSTGRES_PASSWORD=postgrespassword
-   SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/bookdb
-   JWT_SECRET_KEY=7ac51f34954d17b2c22a1a95ea44f1f61c72a0b87d186c8e2c607edb4db99ffd
+cd backend
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5433/bookdb"
+$env:SPRING_DATASOURCE_USERNAME = "<POSTGRES_USER from .env>"
+$env:SPRING_DATASOURCE_PASSWORD = "<POSTGRES_PASSWORD from .env>"
+$env:JWT_SECRET_KEY = "<JWT_SECRET_KEY from .env>"
+./mvnw spring-boot:run
+```
 
-3. Run with Docker Compose:
-   docker-compose up --build
+In a second terminal:
 
-Services will be available at:
-* Frontend -> http://localhost:80
-* Backend API -> http://localhost:8080
-* PostgreSQL -> localhost:5432
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
----
+The application is then available at http://localhost:3000.
 
-### 2. Development without Docker
+### Administrator account
 
-1. Start PostgreSQL locally and create the database `bookdb`.
-2. Configure database credentials in `backend/src/main/resources/application.properties`.
-3. Install dependencies & run backend:
-   cd backend
-   mvn spring-boot:run
+Registration always creates a regular user. To make a user an administrator, run the following and log in again:
 
-4. Install dependencies & run frontend:
-   cd frontend
-   npm install
-   npm start
+```bash
+docker compose exec postgres-db psql -U <POSTGRES_USER> -d bookdb -c "update library_users set role='ROLE_ADMINISTRATOR' where username='<username>'"
+```
 
----
+## API endpoints
 
-## ⚙️ CI/CD Pipeline (GitHub Actions)
+Access: **public** needs no token, **user** needs any valid token, **admin** needs an administrator token. Send the token as `Authorization: Bearer <token>`.
 
-Automated pipeline via GitHub Actions to build and push Docker images to Docker Hub.  
-Workflow file: .github/workflows/docker-ci.yml
+| Method | Path | Access | Success |
+| :--- | :--- | :--- | :--- |
+| POST | `/api/users/register` | public | 201 |
+| POST | `/api/users/login` | public | 200 |
+| GET | `/api/users/me` | user | 200 |
+| GET | `/api/users`, `/api/users/{id}` | admin | 200 |
+| PUT | `/api/users/{id}` | admin | 200 |
+| DELETE | `/api/users/{id}` | admin | 204 |
+| GET | `/api/books`, `/api/books/{id}` | public | 200 |
+| GET | `/api/books/paginated`, `/projected`, `/by-country`, `/more-than-copies` | public | 200 |
+| POST | `/api/books` | admin | 201 |
+| PUT | `/api/books/{id}` | admin | 200 |
+| DELETE | `/api/books/{id}` | admin | 204 |
+| POST | `/api/books/rent/{id}?userId={userId}` | admin | 200 |
+| GET | `/api/authors`, `/api/authors/{id}` | public | 200 |
+| POST | `/api/authors` | admin | 201 |
+| PUT | `/api/authors/{id}` | admin | 200 |
+| DELETE | `/api/authors/{id}` | admin | 204 |
+| GET | `/api/countries`, `/api/countries/{id}` | public | 200 |
+| POST | `/api/countries` | admin | 201 |
+| PUT | `/api/countries/{id}` | admin | 200 |
+| DELETE | `/api/countries/{id}` | admin | 204 |
+| GET | `/api/books/logs`, `/api/authors/logs`, `/api/countries/logs` | admin | 200 |
+| GET | `/api/book-details`, `/api/book-details/search` | admin | 200 |
+| GET | `/api/statistics/popular-books`, `/popular-authors`, `/top-users` | admin | 200 |
 
-### What it does:
-* Triggers on push or pull_request to main or master branches
-* Builds backend (Java/Spring Boot) and frontend (React) images
-* Pushes images to Docker Hub under your account
+Errors are returned as [Problem Details](https://www.rfc-editor.org/rfc/rfc9457): 400 invalid input, 401 missing or invalid token, 403 insufficient role, 404 missing resource, 409 conflict.
 
-### Setup:
-1. Create a Docker Hub Personal Access Token.
-2. Add the following repository secrets in GitHub (Settings -> Secrets and variables -> Actions):
-   * DOCKERHUB_USERNAME -> Your Docker Hub username
-   * DOCKERHUB_TOKEN -> Your Personal Access Token
+CORS origins are configured with `app.cors.allowed-origins` or the `CORS_ALLOWED_ORIGINS` environment variable.
 
----
+## Tests
 
-## ☸️ Kubernetes Deployment
+Docker must be running, because the integration test starts PostgreSQL with Testcontainers.
 
-This repository contains declarative Kubernetes manifests for production-ready deployment with k3d.
+```bash
+cd backend
+./mvnw verify
+```
 
-### 🏗️ Architecture
-* Namespace: `book-library-ns` for complete resource isolation
-* Frontend: React application served by Nginx (Deployment + ClusterIP Service)
-* Backend: Spring Boot REST API (Deployment + ClusterIP Service)
-* Database: PostgreSQL 15 with 1Gi PersistentVolumeClaim (StatefulSet + ClusterIP Service)
-* Config & Secrets: ConfigMap for non-sensitive data and Secret for credentials
-* Ingress: NGINX Ingress Controller for routing external traffic
+```bash
+cd frontend
+npm run build
+```
 
----
+## CI/CD
 
-### 🚀 Quick Kubernetes Setup
+`.github/workflows/docker-ci.yml` runs on pushes and pull requests to `main` and `master`. It runs `mvn verify`, checks the frontend build, then builds both Docker images. On pushes it also publishes them to Docker Hub, using the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
 
-1. Create k3d Cluster:
-   k3d cluster create book-cluster --port "80:80@loadbalancer" --port "443:443@loadbalancer" --agents 1
+## Kubernetes
 
-2. Install NGINX Ingress Controller:
-   kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.1/deploy/static/provider/cloud/deploy.yaml
-   
-   kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=120s
+The manifests in `k8s/manifests.yaml` use the images published to Docker Hub and do not contain any secrets.
 
-3. Deploy Manifests to Kubernetes:
-   kubectl apply -f k8s/manifests.yaml
+```bash
+k3d cluster create book-cluster --port "80:80@loadbalancer" --agents 1
 
-4. Wait for Database to be ready:
-   kubectl wait --for=condition=ready pod/postgres-db-0 -n book-library-ns --timeout=120s
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.1/deploy/static/provider/cloud/deploy.yaml
+kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=120s
 
-5. Configure Local DNS:  
-   Add the following line to your /etc/hosts (Linux/macOS) or C:\Windows\System32\drivers\etc\hosts (Windows - Run as Administrator):
-   127.0.0.1 book-library.local
+kubectl create namespace book-library-ns
+kubectl create secret generic app-secrets --namespace book-library-ns \
+  --from-literal=POSTGRES_USER=<database-user> \
+  --from-literal=POSTGRES_PASSWORD=<database-password> \
+  --from-literal=JWT_SECRET_KEY=$(openssl rand -base64 32)
 
-6. Access the Application:  
-   Open your browser and navigate to: http://book-library.local
+kubectl apply -f k8s/manifests.yaml
+```
 
----
+`k8s/secret.example.yaml` shows the keys the secret must contain.
 
-## 📁 Kubernetes Manifest Structure
+Add `127.0.0.1 book-library.local` to your hosts file and open http://book-library.local.
 
-All Kubernetes resources are consolidated inside k8s/manifests.yaml:
+Useful commands:
 
-| Resource | Name | Description |
-| :--- | :--- | :--- |
-| Namespace | book-library-ns | Logical isolation for all application resources |
-| ConfigMap | app-config | Application environment configuration |
-| Secret | app-secrets | Sensitive DB credentials and JWT secret key |
-| StatefulSet | postgres-db | PostgreSQL deployment with persistent storage |
-| Services | postgres-service, backend-service, frontend-service | ClusterIP internal network services |
-| Deployments | backend-deployment, frontend-deployment | Pod management for Backend and Frontend |
-| Ingress | book-library-ingress | Ingress routing configuration for external access |
-
----
-
-## 🔧 Kubernetes Management Commands
-
-### Check Application Status
-kubectl get all -n book-library-ns
+```bash
 kubectl get pods -n book-library-ns
-kubectl get svc,ingress -n book-library-ns
-
-### View Logs
 kubectl logs -f deployment/backend-deployment -n book-library-ns
-kubectl logs -f deployment/frontend-deployment -n book-library-ns
-kubectl logs -f statefulset/postgres-db -n book-library-ns
+```
 
-### Scaling Services
-kubectl scale deployment backend-deployment --replicas=3 -n book-library-ns
-kubectl scale deployment frontend-deployment --replicas=2 -n book-library-ns
+## Author
 
----
-
-## 📁 Project Structure
-
-book-library/
-├── backend/
-│   ├── Dockerfile
-│   ├── pom.xml
-│   └── src/
-├── frontend/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── src/
-├── k8s/
-│   └── manifests.yaml
-├── .github/workflows/
-│   └── docker-ci.yml
-├── .env
-├── docker-compose.yml
-└── README.md
-
----
-
-## 🔐 Security Notes
-* Secrets and sensitive environment variables are strictly excluded from source control using .env and Git environment secrets.
-* All inter-service communications operate strictly via internal ClusterIP services.
-* External access is exposed securely through the Ingress controller routing.
-
----
-
-## 🎯 Deployment Options Summary
-
-| Method | Use Case | Command |
-| :--- | :--- | :--- |
-| Docker Compose | Local development & testing | docker-compose up --build |
-| Kubernetes (k3d) | Production-grade cluster testing | kubectl apply -f k8s/manifests.yaml |
-| CI/CD Pipeline | Automated build & publish | git push origin main |
-
----
-
-## 👨‍💻 Author
-
-**Иво Соколоски (Ivo Sokoloski)**  
-* Index:   233229
-* Faculty of Computer Science and Engineering (FINKI) - Skopje  
+Ivo Sokoloski, index 233229, Faculty of Computer Science and Engineering (FINKI), Skopje
