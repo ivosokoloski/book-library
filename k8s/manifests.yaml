@@ -1,10 +1,8 @@
-# 1. NAMESPACE
 apiVersion: v1
 kind: Namespace
 metadata:
   name: book-library-ns
 ---
-# 2. CONFIGMAP ЗА НЕЧУВСТВИТЕЛНИ ВАРИЈАБЛИ
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -14,19 +12,6 @@ data:
   POSTGRES_DB: "bookdb"
   SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/bookdb"
 ---
-# 3. SECRET ЗА ЧУВСТВИТЕЛНИ ПОДАТОЦИ (Secrets / Passwords)
-apiVersion: v1
-kind: Secret
-metadata:
-  name: app-secrets
-  namespace: book-library-ns
-type: Opaque
-stringData:
-  POSTGRES_USER: "postgres"
-  POSTGRES_PASSWORD: "postgrespassword"
-  JWT_SECRET_KEY: "7ac51f34954d17b2c22a1a95ea44f1f61c72a0b87d186c8e2c607edb4db99ffd"
----
-# 4. STATEFULSET ЗА POSTGRESQL БАЗАТА
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -76,7 +61,6 @@ spec:
           requests:
             storage: 1Gi
 ---
-# SERVICE ЗА POSTGRES
 apiVersion: v1
 kind: Service
 metadata:
@@ -90,7 +74,6 @@ spec:
     app: postgres-db
   type: ClusterIP
 ---
-# 5. DEPLOYMENT ЗА BACKEND
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -133,7 +116,6 @@ spec:
                   name: app-secrets
                   key: JWT_SECRET_KEY
 ---
-# SERVICE ЗА BACKEND
 apiVersion: v1
 kind: Service
 metadata:
@@ -147,7 +129,6 @@ spec:
     app: backend
   type: ClusterIP
 ---
-# 6. DEPLOYMENT ЗА FRONTEND
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -166,10 +147,12 @@ spec:
       containers:
         - name: frontend
           image: ivosokoloski4/book-library-frontend:latest
+          env:
+            - name: BACKEND_URL
+              value: "http://backend-service:8080"
           ports:
             - containerPort: 80
 ---
-# SERVICE ЗА FRONTEND
 apiVersion: v1
 kind: Service
 metadata:
@@ -183,7 +166,6 @@ spec:
     app: frontend
   type: ClusterIP
 ---
-# 7. INGRESS ЗА АПЛИКАЦИЈАТА
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -209,5 +191,3 @@ spec:
                 name: frontend-service
                 port:
                   number: 80
-
-
