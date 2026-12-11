@@ -1,4 +1,4 @@
-import { Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import * as React from 'react';
 import useRegister from '../../../../hooks/auth/useRegister.ts';
@@ -21,7 +21,7 @@ const initialFormData: FormData = {
 const RegisterForm = () => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
 
-  const { register } = useRegister();
+  const { register, error } = useRegister();
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -38,6 +38,7 @@ const RegisterForm = () => {
     <Container maxWidth='sm'>
       <Paper elevation={3} sx={{ padding: 4, mt: 4 }}>
         <Typography variant='h5' align='center' gutterBottom>Register</Typography>
+        {error && <Alert severity='error'>{error.message}</Alert>}
         <Box>
           <TextField
             fullWidth label='Name'

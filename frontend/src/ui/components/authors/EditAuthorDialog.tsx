@@ -40,7 +40,7 @@ const EditAuthorDialog = ({
   const [formData, setFormData] = useState<FormData>({
     name: author.name,
     surname: author.surname,
-    countryId: author.countryId || (author as any).country?.id || "",
+    countryId: author.countryId || "",
   });
 
   const handleChange = (

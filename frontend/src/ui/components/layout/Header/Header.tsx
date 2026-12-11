@@ -22,14 +22,15 @@ const pages = [
   { path: "/books", name: "books", authenticated: true },
   { path: "/authors", name: "authors", authenticated: true },
   { path: "/countries", name: "countries", authenticated: true },
-  { path: "/users", name: "users", authenticated: true },
+  { path: "/users", name: "users", authenticated: true, adminOnly: true },
 ];
 
 const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
+  const isAdmin = user?.roles.includes("ROLE_ADMINISTRATOR") ?? false;
   const visiblePages = pages.filter(
-    (page) => !page.authenticated || isLoggedIn,
+    (page) => (!page.authenticated || isLoggedIn) && (!page.adminOnly || isAdmin),
   );
 
   return (
@@ -48,7 +49,7 @@ const Header = () => {
           </IconButton>
 
           <Typography variant="h6" component="div" sx={{ mr: 3 }}>
-            E-SHOP
+            BOOK LIBRARY
           </Typography>
 
           <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>

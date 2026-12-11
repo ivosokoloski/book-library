@@ -1,6 +1,6 @@
-import { Avatar, Box, Breadcrumbs, Button, CircularProgress, Grid, Paper, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Breadcrumbs, Button, CircularProgress, Grid, Paper, Typography } from '@mui/material';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowBack, FavoriteBorder, Share, ShoppingCart } from '@mui/icons-material';
+import { ArrowBack } from '@mui/icons-material';
 import useBooksDetails from '../../../hooks/books/useBooksDetails';
 const BookDetailsPage = () => {
   const navigate = useNavigate();
@@ -66,18 +66,7 @@ const BookDetailsPage = () => {
             </Box>
           </Grid>
 
-          <Grid size={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Stack direction='row' spacing={2}>
-              <Button variant='contained' color='primary' startIcon={<ShoppingCart/>} size='large'>
-                Add to Cart
-              </Button>
-              <Button variant='outlined' color='secondary' startIcon={<FavoriteBorder/>}>
-                Wishlist
-              </Button>
-              <Button variant='outlined' startIcon={<Share/>}>
-                Share
-              </Button>
-            </Stack>
+          <Grid size={12} sx={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Button variant='outlined' startIcon={<ArrowBack/>} onClick={() => navigate('/books')}>
               Back to Books
             </Button>

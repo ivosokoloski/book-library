@@ -8,14 +8,14 @@ const countriesApi = {
     return await axiosInstance.get<CountryDetails>(`/countries/${id}`);
   },
   add: async (data: CountryFormData) => {
-    const response = await axiosInstance.post<Country>('/countries/add', data);
+    const response = await axiosInstance.post<Country>('/countries', data);
     return response;
   },
   edit: async (id: string, data: CountryFormData) => {
-    return await axiosInstance.put<Country>(`/countries/${id}/edit`, data);
+    return await axiosInstance.put<Country>(`/countries/${id}`, data);
   },
   delete: async (id: string) => {
-    return await axiosInstance.delete<Country>(`/countries/${id}/delete`);
+    return await axiosInstance.delete<void>(`/countries/${id}`);
   }
 };
 

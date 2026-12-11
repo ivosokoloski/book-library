@@ -59,7 +59,7 @@ const CountryCard = ({ country, onEdit, onDelete }: CountryCardProps) => {
         <CardContent>
           <Typography variant="h5">{country.name}</Typography>
           <Typography variant="h6" sx={{ textAlign: "right" }}>
-            { (country as any).country || country.continent || "N/A" }
+            {country.continent || "N/A"}
           </Typography>
         </CardContent>
         <CardActions sx={{ justifyContent: "space-between" }}>

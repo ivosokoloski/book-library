@@ -19,10 +19,10 @@ const userApi = {
   },
  
   edit: async (id: string, data: UserFormData) => {
-    return await axiosInstance.put<User>(`/users/${id}/edit`, data);
+    return await axiosInstance.put<User>(`/users/${id}`, data);
   },
   delete: async (id: string) => {
-    return await axiosInstance.delete<User>(`/users/${id}/delete`);
+    return await axiosInstance.delete<void>(`/users/${id}`);
   },
 };
 

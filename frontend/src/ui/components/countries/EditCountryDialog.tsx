@@ -29,11 +29,9 @@ const EditCountryDialog = ({
   onClose,
   onEdit,
 }: EditCountryDialogProps) => {
-  // ТРИКОТ Е ТУКА:
-  // Го мапираме 'country.country' од бекендот во 'formData.continent' за фронтендот
   const [formData, setFormData] = useState<FormData>({
     name: country.name || "",
-    continent: (country as any).country || country.continent || "",
+    continent: country.continent || "",
   });
 
   const handleChange = (
@@ -48,7 +46,7 @@ const EditCountryDialog = ({
   const handleSubmit = async () => {
     const payload: CountryFormData = {
       name: formData.name.trim(),
-      continent: formData.continent.trim(), // Ова сега ќе биде точното име за API-то
+      continent: formData.continent.trim(),
     };
 
     await onEdit(country.id, payload);
@@ -71,7 +69,7 @@ const EditCountryDialog = ({
         <TextField
           margin="dense"
           label="Continent"
-          name="continent" // Мора да биде "continent" за да се поклопи со handleChange
+          name="continent"
           value={formData.continent}
           onChange={handleChange}
           fullWidth

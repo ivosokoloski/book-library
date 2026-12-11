@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter, Routes, Route, Outlet } from "react-router";
+import { BrowserRouter, Routes, Route } from "react-router";
 import Layout from "./ui/components/layout/Layout/Layout.tsx";
 import HomePage from "./ui/pages/HomePage/HomePage.tsx";
 import BooksPage from "./ui/pages/BooksPage/BooksPage.tsx";
@@ -26,12 +26,14 @@ function App() {
             <Route path="books" element={<BooksPage />} />
             <Route path="authors" element={<AuthorsPage />} />
             <Route path="countries" element={<CountriesPage />} />
-            <Route path="users" element={<UsersPage />} />
 
             <Route path="books/:id" element={<BookDetailsPage />} />
             <Route path="authors/:id" element={<AuthorsDetailsPage />} />
             <Route path="countries/:id" element={<CountriesDetailsPage />} />
-            <Route path="users/:username" element={<UsersDetailsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute role="ROLE_ADMINISTRATOR" />}>
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/:id" element={<UsersDetailsPage />} />
           </Route>
         </Route>
       </Routes>

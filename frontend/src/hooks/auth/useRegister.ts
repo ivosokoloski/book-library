@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { RegisterRequest } from '../api/types/user.ts';
+import type { RegisterRequest } from '../../api/types/user.ts';
 import userApi from '../../api/userApi.ts';
 import { useNavigate } from 'react-router';
 

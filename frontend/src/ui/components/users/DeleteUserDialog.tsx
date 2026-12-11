@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
-import type { User } from '../../api/types/user.ts';
+import type { User } from '../../../api/types/user.ts';
 interface DeleteUserDialogProps {
   user: User;
   open: boolean,

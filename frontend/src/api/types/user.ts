@@ -1,5 +1,5 @@
 
-import type { JwtPayload } from 'jsonwebtoken';
+import type { JwtPayload } from 'jwt-decode';
 
 export type Role = 'ROLE_ADMINISTRATOR' | 'ROLE_USER';
 export interface User {

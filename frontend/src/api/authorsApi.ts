@@ -9,13 +9,13 @@ const authorApi = {
     return await axiosInstance.get<AuthorDetails>(`/authors/${id}`);
   },
   add: async (data: AuthorFormData) => {
-      return await axiosInstance.post<Author>('/authors/add', data);
+      return await axiosInstance.post<Author>('/authors', data);
     },
     edit: async (id: string, data: AuthorFormData) => {
-      return await axiosInstance.put<Author>(`/authors/${id}/edit`, data);
+      return await axiosInstance.put<Author>(`/authors/${id}`, data);
     },
     delete: async (id: string) => {
-      return await axiosInstance.delete<Author>(`/authors/${id}/delete`);
+      return await axiosInstance.delete<void>(`/authors/${id}`);
     }
 };
 

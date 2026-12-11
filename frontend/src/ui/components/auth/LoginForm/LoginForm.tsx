@@ -1,4 +1,4 @@
-import { Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import * as React from 'react';
 import { useNavigate } from 'react-router';
@@ -19,7 +19,7 @@ const LoginForm = () => {
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
 
-  const { login } = useLogin();
+  const { login, error } = useLogin();
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -28,19 +28,15 @@ const LoginForm = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
- const handleSubmit = async () => {
-  try {
-    const res = await login(formData);
-    console.log(res);
-  } catch (e) {
-    console.log(e);
-  }
-};
+  const handleSubmit = async () => {
+    await login(formData);
+  };
 
   return (
     <Container maxWidth='sm'>
       <Paper elevation={3} sx={{ padding: 4, mt: 8 }}>
         <Typography variant='h5' align='center' gutterBottom>Login</Typography>
+        {error && <Alert severity='error'>{error.message}</Alert>}
         <Box>
           <TextField
             fullWidth
@@ -73,7 +69,6 @@ const LoginForm = () => {
           <Button
             fullWidth
             variant='outlined'
-            type='submit'
             sx={{ mt: 2 }}
             onClick={() => navigate('/register')}
           >

@@ -1,4 +1,3 @@
-import type { Country } from './country.ts';
 export interface Author {
   id: number;
   name: string;
@@ -9,7 +8,7 @@ export interface AuthorDetails {
   id: number;
   name: string;
   surname: string;
-  country: Country;
+  countryId: number;
 }
 export interface AuthorFormData {
   name: string;
